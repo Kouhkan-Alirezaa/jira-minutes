@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     tags: ['v*']
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: windows-latest
@@ -19,6 +21,24 @@ jobs:
       - name: Compile installer
         shell: pwsh
         run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\JiraMinutes.iss'
+      - name: Smoke-test installed Windows app
+        shell: pwsh
+        run: |
+          $destination = Join-Path $env:RUNNER_TEMP 'JiraMinutes-smoke'
+          $installer = (Resolve-Path 'installer/output/JiraMinutes-Setup-1.0.0.exe').Path
+          $install = Start-Process -FilePath $installer -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',('/DIR="' + $destination + '"')) -PassThru -Wait
+          if ($install.ExitCode -ne 0) { throw "Installer exit code: $($install.ExitCode)" }
+          $exe = Join-Path $destination 'JiraMinutes.exe'
+          if (-not (Test-Path $exe)) { throw "Installer did not produce JiraMinutes.exe" }
+          $env:QT_QPA_PLATFORM = 'offscreen'
+          $p = Start-Process -FilePath $exe -PassThru
+          try {
+            Start-Sleep -Seconds 10
+            $p.Refresh()
+            if ($p.HasExited) { throw "Installed executable exited during startup: $($p.ExitCode)" }
+          } finally {
+            if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: JiraMinutes-Windows-x64
