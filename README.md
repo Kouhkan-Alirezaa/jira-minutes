@@ -1,5 +1,11 @@
 # JiraMinutes | صورت‌جلسه به جیرا
 
+Convert a structured Word meeting-minutes document into a CSV you can review before importing into Jira. The desktop app processes files offline and never connects to Jira.
+
+### Example (synthetic)
+
+A single Word row with numbered sub-items `12-1` and `12-2` becomes two CSV records. Review the assignee and due date before export. Try the [sample Word file](samples/sample.docx) and compare it with the [generated CSV](samples/sample-output.csv).
+
 برنامه دسکتاپ فارسی برای تبدیل DOCX قالب مشخص‌شده به CSV پانزده‌ستونی. تمام پردازش محلی و آفلاین است. تاریخچه، اتصال شبکه، OCR و اتصال جیرا ندارد. تنظیمات نگاشت تنها داده ماندگار هستند.
 
 ## وضعیت تحویل
