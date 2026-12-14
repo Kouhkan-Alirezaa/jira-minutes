@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+.pytest_cache/
+build/
+dist/
+*.spec
+installer/output/
+
+# Local settings and real meeting exports
+.env
+.env.*
+settings.json
+*.docx
+*.csv
+!samples/sample.docx
+!samples/sample-output.csv
+!samples/template.csv

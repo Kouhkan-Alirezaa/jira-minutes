@@ -1,0 +1,1 @@
+"""Offline Jira minutes converter."""

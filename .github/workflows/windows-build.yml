@@ -1,0 +1,28 @@
+name: Windows installer
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-build.txt
+      - run: python -m pytest -q --junitxml=test-results-windows.xml
+        env:
+          QT_QPA_PLATFORM: offscreen
+      - run: python -m PyInstaller --noconfirm --clean --windowed --name JiraMinutes --collect-all jdatetime main.py
+      - name: Compile installer
+        shell: pwsh
+        run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\JiraMinutes.iss'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JiraMinutes-Windows-x64
+          path: |
+            installer/output/*.exe
+            dist/JiraMinutes/**
+            test-results-windows.xml
